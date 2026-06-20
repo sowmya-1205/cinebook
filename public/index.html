@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>CineBook</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:#0a0a0f;color:#e8e8f0;min-height:100vh}
+h1,h2,h3,.bold{font-family:'Syne',sans-serif}
+:root{--red:#e63946;--bg:#0a0a0f;--card:#12121a;--border:#1e1e2e;--text:#e8e8f0;--muted:#6b6b80;--green:#2ecc71}
+
+/* Layout */
+.topbar{background:#0d0d16;border-bottom:1px solid var(--border);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:99}
+.logo{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--red);letter-spacing:1px}
+.user-info{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.btn{padding:8px 18px;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:opacity .2s}
+.btn:hover{opacity:.85}
+.btn-primary{background:var(--red);color:#fff}
+.btn-outline{background:transparent;color:var(--red);border:1.5px solid var(--red)}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border)}
+.btn-sm{padding:6px 12px;font-size:12px}
+.btn-full{width:100%}
+
+/* Auth */
+.auth-page{max-width:380px;margin:50px auto;padding:0 16px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:28px}
+.card-title{font-size:22px;font-weight:800;margin-bottom:4px;text-align:center}
+.card-sub{font-size:12px;color:var(--muted);text-align:center;margin-bottom:22px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px}
+.field input{width:100%;padding:10px 12px;background:#0a0a0f;border:1.5px solid var(--border);border-radius:7px;font-size:13px;color:var(--text);outline:none;transition:border .2s;font-family:inherit}
+.field input:focus{border-color:var(--red)}
+.msg{padding:9px 12px;border-radius:6px;font-size:12px;font-weight:600;margin-bottom:12px}
+.msg.err{background:rgba(230,57,70,.15);color:#ff6b6b;border:1px solid rgba(230,57,70,.3)}
+.msg.ok{background:rgba(46,204,113,.15);color:var(--green);border:1px solid rgba(46,204,113,.3)}
+.auth-link{text-align:center;margin-top:14px;font-size:12px;color:var(--muted)}
+.auth-link span{color:var(--red);cursor:pointer;font-weight:600}
+
+/* Nav tabs */
+.tabs{background:#0d0d16;border-bottom:1px solid var(--border);display:flex;position:sticky;top:57px;z-index:98}
+.tab{flex:1;padding:13px 6px;text-align:center;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s}
+.tab.on{color:var(--red);border-bottom-color:var(--red)}
+
+/* Page content */
+.page{padding:16px}
+.section-title{font-size:15px;font-weight:700;margin-bottom:14px;color:var(--text)}
+
+/* Search bar */
+.search-bar{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:16px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.search-bar .btn-primary{grid-column:1/-1}
+
+/* Movie card */
+.movie-card{background:var(--card);border:1px solid var(--border);border-radius:10px;margin-bottom:12px;overflow:hidden}
+.movie-stripe{height:4px}
+.movie-body{padding:14px}
+.movie-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px}
+.movie-title{font-size:15px;font-weight:800}
+.movie-meta{font-size:11px;color:var(--muted);margin-bottom:10px}
+.badge{display:inline-block;padding:3px 8px;border-radius:10px;font-size:10px;font-weight:700;margin-right:4px}
+.badge-green{background:rgba(46,204,113,.15);color:var(--green)}
+.badge-red{background:rgba(230,57,70,.15);color:var(--red)}
+.badge-blue{background:rgba(52,152,219,.15);color:#5dade2}
+.time-slots{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.slot{padding:6px 12px;border:1.5px solid var(--border);border-radius:6px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;transition:all .2s}
+.slot:hover,.slot.sel{background:var(--red);color:#fff;border-color:var(--red)}
+
+/* Seat screen */
+.seat-header{background:#0d0d16;border-bottom:1px solid var(--border);padding:12px 16px;display:flex;align-items:center;gap:12px}
+.back-btn{background:none;border:none;color:var(--text);font-size:20px;cursor:pointer;padding:0 4px}
+.seat-header h3{font-size:14px;font-weight:700}
+.seat-header p{font-size:11px;color:var(--muted);margin-top:2px}
+.screen-bar{background:var(--border);color:var(--muted);text-align:center;font-size:10px;letter-spacing:3px;padding:7px;border-radius:5px;margin-bottom:16px;font-weight:700}
+.tier-label{display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
+.seat-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin-bottom:14px}
+.seat{padding:8px 0;text-align:center;border-radius:5px;font-size:10px;font-weight:700;cursor:pointer;border:1.5px solid transparent;transition:all .15s}
+.seat.av{background:rgba(46,204,113,.12);color:var(--green);border-color:rgba(46,204,113,.3)}
+.seat.av:hover{background:rgba(46,204,113,.25)}
+.seat.bk{background:var(--border);color:var(--muted);cursor:not-allowed}
+.seat.sl{background:var(--red);color:#fff;border-color:var(--red)}
+.legend{display:flex;gap:16px;margin-bottom:14px}
+.leg{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted)}
+.legbox{width:13px;height:13px;border-radius:3px}
+.summary{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:14px}
+.sum-row{display:flex;justify-content:space-between;font-size:12px;padding:4px 0;color:var(--muted)}
+.sum-row span:last-child{color:var(--text);font-weight:600}
+.sum-total{border-top:1px solid var(--border);padding-top:10px;margin-top:6px;font-size:14px;font-weight:700;color:var(--text)}
+.sum-total span:last-child{color:var(--red)}
+
+/* Confirm screen */
+.confirm-page{max-width:380px;margin:30px auto;padding:0 16px}
+.tick{width:60px;height:60px;background:rgba(46,204,113,.15);border-radius:50%;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;font-size:26px;color:var(--green)}
+.conf-title{font-size:20px;font-weight:800;color:var(--green);text-align:center;margin-bottom:4px}
+.conf-sub{font-size:12px;color:var(--muted);text-align:center;margin-bottom:18px}
+.ticket-note{background:rgba(46,204,113,.1);border:1px solid rgba(46,204,113,.2);border-radius:7px;padding:10px;font-size:11px;color:var(--green);font-weight:600;text-align:center;margin-bottom:14px}
+
+/* History */
+.booking-item{background:var(--card);border:1px solid var(--border);border-left:3px solid var(--red);border-radius:8px;padding:14px;margin-bottom:10px}
+.booking-item.cancelled{border-left-color:var(--muted);opacity:.55}
+.bi-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px}
+.bi-title{font-size:14px;font-weight:700}
+.bi-meta{font-size:12px;color:var(--muted);line-height:1.9}
+.bi-id{font-size:10px;color:#3a3a4a;margin-top:4px}
+.empty{text-align:center;padding:40px 20px;color:var(--muted);font-size:13px}
+
+/* Rec card */
+.rec-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:10px;display:flex;gap:14px;align-items:center}
+.rec-icon{width:50px;height:66px;border-radius:8px;background:var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--muted);flex-shrink:0}
+.rec-reason{font-size:11px;color:var(--muted);margin:3px 0 8px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState, useEffect} = React;
+
+const API = async (url, opt={}) => {
+  const r = await fetch(url, {headers:{'Content-Type':'application/json'}, ...opt});
+  const d = await r.json();
+  if(!r.ok) throw new Error(d.message || 'Error');
+  return d;
+};
+
+const COLORS = ['#e63946','#457b9d','#7b2d8b','#e07b39'];
+const VENUES = ['PVR Cinemas','INOX Multiplex','Cinepolis','SPI Cinemas'];
+
+// ── Auth ───────────────────────────────────────────────
+function AuthScreen({onLogin}) {
+  const [tab, setTab] = useState('login');
+  const [form, setForm] = useState({name:'',username:'',password:''});
+  const [msg, setMsg] = useState(null);
+  const set = k => e => setForm(f=>({...f,[k]:e.target.value}));
+
+  async function submit() {
+    setMsg(null);
+    try {
+      if(tab==='register') {
+        if(form.password.length<8) return setMsg({t:'err',m:'Password min 8 characters'});
+        await API('/auth/register',{method:'POST',body:JSON.stringify({username:form.username,password:form.password})});
+        setMsg({t:'ok',m:'Registered! Please login.'});
+        setTab('login');
+      } else {
+        const d = await API('/auth/login',{method:'POST',body:JSON.stringify({username:form.username,password:form.password})});
+        onLogin(d);
+      }
+    } catch(e) { setMsg({t:'err',m:e.message}); }
+  }
+
+  return (
+    <div className="auth-page">
+      <div style={{textAlign:'center',marginBottom:24}}>
+        <div className="logo" style={{fontSize:28}}>CINEBOOK</div>
+        <div style={{fontSize:12,color:'var(--muted)',marginTop:4}}>Book your movie experience</div>
+      </div>
+      <div className="card">
+        <div className="card-title">{tab==='login'?'Sign In':'Create Account'}</div>
+        <div className="card-sub">{tab==='login'?'Welcome back':'Join CineBook today'}</div>
+        {msg && <div className={`msg ${msg.t}`}>{msg.m}</div>}
+        {tab==='register' && <div className="field"><label>Full Name</label><input value={form.name} onChange={set('name')} placeholder="Your name"/></div>}
+        <div className="field"><label>Username</label><input value={form.username} onChange={set('username')} placeholder="Enter username"/></div>
+        <div className="field"><label>Password</label><input type="password" value={form.password} onChange={set('password')} placeholder={tab==='register'?'Min 8 characters':'Your password'}/></div>
+        <button className="btn btn-primary btn-full" onClick={submit}>{tab==='login'?'Login':'Register'}</button>
+        <div className="auth-link">
+          {tab==='login' ? <>No account? <span onClick={()=>setTab('register')}>Register</span></> : <>Have account? <span onClick={()=>setTab('login')}>Login</span></>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Movie List ─────────────────────────────────────────
+function MoviesTab({userId, onSelectSeat}) {
+  const [loc, setLoc] = useState('Hyderabad');
+  const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
+  const [movies, setMovies] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  const DEMO = [
+    {_id:'d1',title:'Kalki 2898 AD',genre:'Action / Sci-Fi',language:'Telugu',duration:'3h 1m',rating:'U/A',timings:['10:00 AM','01:30 PM','07:00 PM']},
+    {_id:'d2',title:'Fighter',genre:'Action / Drama',language:'Hindi',duration:'2h 26m',rating:'U/A',timings:['11:00 AM','04:15 PM']},
+    {_id:'d3',title:'Pushpa 2',genre:'Action',language:'Telugu',duration:'3h 20m',rating:'A',timings:['09:30 AM','02:00 PM','06:30 PM']},
+  ];
+
+  async function search() {
+    setLoading(true);
+    try {
+      const d = await API(`/movies/search?location=${encodeURIComponent(loc)}&date=${date}`);
+      setMovies(d.length ? d : DEMO);
+    } catch { setMovies(DEMO); }
+    setLoading(false);
+  }
+
+  useEffect(()=>{ search(); },[]);
+
+  return (
+    <div className="page">
+      <div className="search-bar">
+        <div className="field" style={{marginBottom:0}}>
+          <label>City</label>
+          <input value={loc} onChange={e=>setLoc(e.target.value)} placeholder="Enter city"/>
+        </div>
+        <div className="field" style={{marginBottom:0}}>
+          <label>Date</label>
+          <input type="date" value={date} onChange={e=>setDate(e.target.value)}/>
+        </div>
+        <button className="btn btn-primary btn-full" onClick={search}>Search Movies</button>
+      </div>
+      {loading && <div className="empty">Searching...</div>}
+      {!loading && movies.map((m,i)=>(
+        <div className="movie-card" key={m._id}>
+          <div className="movie-stripe" style={{background:COLORS[i%COLORS.length]}}/>
+          <div className="movie-body">
+            <div className="movie-header">
+              <div className="movie-title">{m.title}</div>
+              <span className="badge badge-green">Available</span>
+            </div>
+            <div className="movie-meta">{m.genre} &nbsp;|&nbsp; {m.language} &nbsp;|&nbsp; {m.duration} &nbsp;|&nbsp; {m.rating}</div>
+            <span className="badge badge-blue">{VENUES[i%VENUES.length]}</span>
+            <div className="time-slots">
+              {m.timings.map(t=>(
+                <div key={t} className="slot" onClick={()=>onSelectSeat(m, t, VENUES[i%VENUES.length])}>{t}</div>
+              ))}
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ── Seat Selection ─────────────────────────────────────
+function SeatScreen({movie, time, venue, userId, onConfirm, onBack}) {
+  const [booked, setBooked] = useState([]);
+  const [sel, setSel] = useState(null);
+
+  useEffect(()=>{
+    if(movie._id && !movie._id.startsWith('d')) {
+      API(`/movies/seats/${movie._id}`).then(d=>setBooked(d.bookedSeats||[])).catch(()=>setBooked([2,5,11,17,22]));
+    } else { setBooked([2,5,11,17,22]); }
+  },[movie._id]);
+
+  const TIERS = [
+    {id:'sg0', label:'PREMIUM',  price:280, rows:['A','B'],       offset:0},
+    {id:'sg1', label:'EXECUTIVE',price:220, rows:['C','D','E'],   offset:16},
+    {id:'sg2', label:'NORMAL',   price:150, rows:['F','G','H'],   offset:40},
+  ];
+
+  function selectSeat(idx, label, price) {
+    setSel(sel && sel.idx===idx ? null : {idx, label, price});
+  }
+
+  async function book() {
+    if(!sel) return alert('Please select a seat');
+    try {
+      const d = await API('/bookings/book',{method:'POST',body:JSON.stringify({
+        userId, movieId:movie._id, seatNumber:sel.idx,
+        movieTitle:movie.title, timing:time, seatLabel:sel.label, price:sel.price, venue
+      })});
+      onConfirm({bookingId:'BK'+d.bookingId.toString().slice(-8).toUpperCase(), movie:movie.title, time, seat:sel.label, venue, price:sel.price});
+    } catch(e) {
+      if(e.message==='Seat already booked') { alert('This seat is already booked!'); return; }
+      // Demo fallback
+      onConfirm({bookingId:'BK'+Date.now().toString().slice(-8), movie:movie.title, time, seat:sel.label, venue, price:sel.price});
+    }
+  }
+
+  return (
+    <div>
+      <div className="seat-header">
+        <button className="back-btn" onClick={onBack}>&#8592;</button>
+        <div><h3>{movie.title}</h3><p>{time} &nbsp;|&nbsp; {venue}</p></div>
+      </div>
+      <div className="page">
+        <div className="screen-bar">SCREEN THIS SIDE</div>
+        {TIERS.map(tier=>(
+          <div key={tier.id}>
+            <div className="tier-label"><span>{tier.label}</span><span>Rs. {tier.price}</span></div>
+            <div className="seat-grid">
+              {tier.rows.flatMap((row,ri)=>
+                Array.from({length:8},(_,ci)=>{
+                  const idx = tier.offset + ri*8 + ci;
+                  const lbl = `${row}-${ci+1}`;
+                  const isBk = booked.includes(idx);
+                  const isSel = sel && sel.idx===idx;
+                  return <div key={lbl} className={`seat ${isBk?'bk':isSel?'sl':'av'}`}
+                    onClick={()=>!isBk && selectSeat(idx, lbl, tier.price)}>{row}{ci+1}</div>;
+                })
+              )}
+            </div>
+          </div>
+        ))}
+        <div className="legend">
+          <div className="leg"><div className="legbox" style={{background:'rgba(46,204,113,.12)',border:'1.5px solid rgba(46,204,113,.3)'}}/> Available</div>
+          <div className="leg"><div className="legbox" style={{background:'var(--red)'}}/> Selected</div>
+          <div className="leg"><div className="legbox" style={{background:'var(--border)'}}/> Booked</div>
+        </div>
+        <div className="summary">
+          <div className="sum-row"><span>Movie</span><span>{movie.title}</span></div>
+          <div className="sum-row"><span>Show Time</span><span>{time}</span></div>
+          <div className="sum-row"><span>Venue</span><span>{venue}</span></div>
+          <div className="sum-row"><span>Seat</span><span style={{color:'var(--red)'}}>{sel ? sel.label : 'Not selected'}</span></div>
+          <div className="sum-row sum-total"><span>Total</span><span>{sel ? `Rs. ${sel.price}` : '—'}</span></div>
+        </div>
+        <button className="btn btn-primary btn-full" onClick={book}>Confirm Booking</button>
+      </div>
+    </div>
+  );
+}
+
+// ── Confirm ────────────────────────────────────────────
+function ConfirmScreen({info, onHome}) {
+  return (
+    <div className="confirm-page">
+      <div className="card" style={{textAlign:'center'}}>
+        <div className="tick">&#10003;</div>
+        <div className="conf-title">Booking Confirmed!</div>
+        <div className="conf-sub">Your ticket is ready</div>
+        <div className="summary" style={{textAlign:'left',marginBottom:12}}>
+          <div className="sum-row"><span>Booking ID</span><span style={{color:'var(--red)',fontFamily:'Syne,sans-serif'}}>{info.bookingId}</span></div>
+          <div className="sum-row"><span>Movie</span><span>{info.movie}</span></div>
+          <div className="sum-row"><span>Show Time</span><span>{info.time}</span></div>
+          <div className="sum-row"><span>Seat</span><span>{info.seat}</span></div>
+          <div className="sum-row"><span>Venue</span><span>{info.venue}</span></div>
+          <div className="sum-row sum-total"><span>Amount Paid</span><span>Rs. {info.price}</span></div>
+        </div>
+        <div className="ticket-note">Show this screen at the theatre entrance</div>
+        <button className="btn btn-primary btn-full" onClick={onHome}>Back to Home</button>
+      </div>
+    </div>
+  );
+}
+
+// ── History ────────────────────────────────────────────
+function HistoryTab({userId}) {
+  const [bookings, setBookings] = useState(null);
+
+  useEffect(()=>{
+    API(`/bookings/history/${userId}`).then(setBookings).catch(()=>setBookings([]));
+  },[userId]);
+
+  async function cancel(id) {
+    if(!confirm('Cancel this ticket?')) return;
+    try {
+      await API(`/bookings/cancel/${id}`,{method:'POST'});
+      setBookings(b=>b.map(x=>x._id===id?{...x,status:'CANCELLED'}:x));
+    } catch(e) { alert(e.message); }
+  }
+
+  const fmt = d => d ? new Date(d).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}) : '';
+
+  if(!bookings) return <div className="empty">Loading...</div>;
+  if(!bookings.length) return <div className="page"><div className="empty">No bookings yet. Search for movies and book your first ticket!</div></div>;
+
+  return (
+    <div className="page">
+      <div className="section-title">My Bookings</div>
+      {bookings.map(b=>(
+        <div key={b._id} className={`booking-item ${b.status==='CANCELLED'?'cancelled':''}`}>
+          <div className="bi-top">
+            <div className="bi-title">{b.movieTitle}</div>
+            <span className={`badge ${b.status==='BOOKED'?'badge-green':'badge-red'}`}>{b.status}</span>
+          </div>
+          <div className="bi-meta">
+            {b.timing} &nbsp;|&nbsp; {fmt(b.bookedAt)}<br/>
+            Seat: {b.seatLabel||b.seatNumber} &nbsp;|&nbsp; {b.venue}<br/>
+            <strong style={{color:'var(--text)'}}>Rs. {b.price}</strong>
+          </div>
+          <div className="bi-id">ID: #{b._id.toString().slice(-8).toUpperCase()}</div>
+          {b.status==='BOOKED' && <button className="btn btn-outline btn-sm" style={{marginTop:10}} onClick={()=>cancel(b._id)}>Cancel Ticket</button>}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ── Recommendations ────────────────────────────────────
+function RecommendTab({userId, onBook}) {
+  const [recs, setRecs] = useState(null);
+
+  const DEMO_REC = [
+    {title:'Devara',genre:'Action / Thriller',language:'Telugu',reason:'Because you watched Kalki 2898 AD'},
+    {title:'War 2',genre:'Action',language:'Hindi',reason:'Because you watched Fighter'},
+    {title:'Stree 3',genre:'Comedy / Horror',language:'Hindi',reason:'Trending in your city'},
+  ];
+
+  useEffect(()=>{
+    API(`/movies/recommend/${userId}`).then(d=>setRecs(d.length?d:DEMO_REC)).catch(()=>setRecs(DEMO_REC));
+  },[userId]);
+
+  if(!recs) return <div className="empty">Loading...</div>;
+
+  return (
+    <div className="page">
+      <div className="section-title">Recommended For You</div>
+      <div style={{fontSize:11,color:'var(--muted)',marginBottom:14}}>Based on your booking history</div>
+      {recs.map((m,i)=>(
+        <div key={i} className="rec-card">
+          <div className="rec-icon" style={{background:COLORS[i%COLORS.length]+'22',color:COLORS[i%COLORS.length],border:`1.5px solid ${COLORS[i%COLORS.length]}44`}}>
+            <span style={{fontFamily:'Syne,sans-serif',fontSize:13}}>{m.title?.slice(0,2)}</span>
+          </div>
+          <div style={{flex:1}}>
+            <div style={{fontWeight:700,fontSize:14}}>{m.title}</div>
+            <div style={{fontSize:11,color:'var(--muted)'}}>{m.genre} &nbsp;|&nbsp; {m.language}</div>
+            <div className="rec-reason">{m.reason||'Recommended for you'}</div>
+            <button className="btn btn-outline btn-sm" onClick={onBook}>Book Now</button>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ── App ────────────────────────────────────────────────
+function App() {
+  const [user, setUser] = useState(null);
+  const [tab, setTab] = useState(0);
+  const [screen, setScreen] = useState('main'); // main | seats | confirm
+  const [seatCtx, setSeatCtx] = useState(null);
+  const [confInfo, setConfInfo] = useState(null);
+
+  function handleLogin(d) { setUser(d); setScreen('main'); setTab(0); }
+
+  function handleSelectSeat(movie, time, venue) {
+    setSeatCtx({movie, time, venue});
+    setScreen('seats');
+  }
+
+  function handleConfirm(info) {
+    setConfInfo(info);
+    setScreen('confirm');
+  }
+
+  function goHome() {
+    setScreen('main'); setTab(0);
+  }
+
+  if(!user) return <><div className="topbar"><div className="logo">CINEBOOK</div></div><AuthScreen onLogin={handleLogin}/></>;
+
+  return (
+    <>
+      <div className="topbar">
+        <div className="logo">CINEBOOK</div>
+        <div className="user-info">
+          <span>Hi, {user.username}</span>
+          <button className="btn btn-ghost btn-sm" onClick={()=>setUser(null)}>Logout</button>
+        </div>
+      </div>
+
+      {screen==='main' && <>
+        <div className="tabs">
+          {['Movies','My Bookings','For You'].map((t,i)=>(
+            <div key={i} className={`tab ${tab===i?'on':''}`} onClick={()=>setTab(i)}>{t}</div>
+          ))}
+        </div>
+        {tab===0 && <MoviesTab userId={user.userId} onSelectSeat={handleSelectSeat}/>}
+        {tab===1 && <HistoryTab userId={user.userId}/>}
+        {tab===2 && <RecommendTab userId={user.userId} onBook={()=>setTab(0)}/>}
+      </>}
+
+      {screen==='seats' && seatCtx && (
+        <SeatScreen
+          movie={seatCtx.movie} time={seatCtx.time} venue={seatCtx.venue}
+          userId={user.userId}
+          onConfirm={handleConfirm}
+          onBack={()=>setScreen('main')}
+        />
+      )}
+
+      {screen==='confirm' && confInfo && (
+        <ConfirmScreen info={confInfo} onHome={goHome}/>
+      )}
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
